@@ -1,6 +1,7 @@
 package cn.lunadeer.dominion.uis;
 
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.storage.repository.PlayerRepository;
 import cn.lunadeer.dominion.uis.chest.DominionChestUi;
 import cn.lunadeer.dominion.uis.dialog.DominionDialogUi;
@@ -73,7 +74,7 @@ public final class DominionUi {
     }
 
     private static UiMode resolve(UiMode preference) {
-        if (preference == UiMode.DEFAULT) {
+        if (ExtraConfiguration.ui.forceDefaultUi || preference == UiMode.DEFAULT) {
             return UiMode.parse(Configuration.ui.defaultUi, UiMode.CHEST);
         }
         return preference;

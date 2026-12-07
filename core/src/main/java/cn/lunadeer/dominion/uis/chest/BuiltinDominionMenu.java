@@ -2,6 +2,7 @@ package cn.lunadeer.dominion.uis.chest;
 
 import cn.lunadeer.dominion.api.dtos.DominionDTO;
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.events.dominion.modify.DominionReSizeEvent;
 import cn.lunadeer.dominion.events.dominion.modify.DominionSetMessageEvent;
 import cn.lunadeer.dominion.providers.CopyProvider;
@@ -95,7 +96,7 @@ final class BuiltinDominionMenu extends AbstractBuiltinMenu {
                 }
             });
         });
-        if (id(route) == MenuId.DOMINION_LIST) {
+        if (id(route) == MenuId.DOMINION_LIST && !ExtraConfiguration.ui.hideCreateDominionButton) {
             view.item("primary", Map.of(), null, click -> createDominionInput(player, null));
         }
         view.item("search", Map.of(), null, click -> search(player));
@@ -127,7 +128,9 @@ final class BuiltinDominionMenu extends AbstractBuiltinMenu {
                 DominionProvider.getInstance().setDominionTpLocation(player, dominion, player.getLocation()),
                 ignored -> {}));
         view.item("resize", values, null, click -> nav.push(player, route(MenuId.RESIZE, dominion)));
-        view.item("create-child", values, null, click -> createDominionInput(player, dominion));
+        if (!ExtraConfiguration.ui.hideCreateChildDominionButton) {
+            view.item("create-child", values, null, click -> createDominionInput(player, dominion));
+        }
         view.item("children", values, null, click -> nav.push(player, route(MenuId.CHILD_LIST, dominion)));
         commonFooter(player, view);
         return view.build();

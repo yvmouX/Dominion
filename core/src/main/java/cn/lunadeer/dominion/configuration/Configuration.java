@@ -403,6 +403,7 @@ public class Configuration extends ConfigurationFile {
         handleLegacyConfiguration();
         // configuration
         ConfigurationManager.load(Configuration.class, new File(Dominion.instance.getDataFolder(), "config.yml"), "version");
+        ExtraConfiguration.load();
         Notification.info(sender != null ? sender : Dominion.instance.getServer().getConsoleSender()
                 , Language.configurationText.loadConfiguration);
         // language

@@ -3,6 +3,7 @@ package cn.lunadeer.dominion.uis.chest;
 import cn.lunadeer.dominion.api.dtos.DominionDTO;
 import cn.lunadeer.dominion.api.dtos.GroupDTO;
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.providers.PlayerProvider;
 import cn.lunadeer.dominion.uis.DominionUi;
 import cn.lunadeer.dominion.utils.Notification;
@@ -30,18 +31,22 @@ final class BuiltinRootMenu extends AbstractBuiltinMenu {
         MenuViewBuilder view = new MenuViewBuilder(player, session, config, "main", Map.of());
         view.item("info", Map.of(), null, null);
         view.item("dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.DOMINION_LIST)));
-        view.item("create", Map.of(), null, click -> createDominionInput(player, null));
+        if (!ExtraConfiguration.ui.hideCreateDominionButton) {
+            view.item("create", Map.of(), null, click -> createDominionInput(player, null));
+        }
         view.item("templates", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TEMPLATE_LIST)));
         view.item("titles", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TITLE_LIST)));
         if (player.hasPermission(adminPermission)) {
             view.item("all", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ALL_DOMINIONS)));
             view.item("player-dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ADMIN_PLAYER_DOMINIONS)));
         }
-        view.item("help", Map.of(), null, click -> {
-            Notification.info(player, Configuration.externalLinks.documentation);
-            ui.close(player);
-        });
-        if (DominionUi.isDialogAvailable(player)) {
+        if (!ExtraConfiguration.ui.hideHelpButton) {
+            view.item("help", Map.of(), null, click -> {
+                Notification.info(player, Configuration.externalLinks.documentation);
+                ui.close(player);
+            });
+        }
+        if (DominionUi.isDialogAvailable(player) && !ExtraConfiguration.ui.hideSwitchUiButton) {
             view.item("ui", Map.of(), null,
                     click -> cn.lunadeer.dominion.handler.UiPreferenceHandler.select(player, "dialog"));
         }

@@ -1,6 +1,7 @@
 package cn.lunadeer.dominion.uis.dialog.pages.dominion.dashboard.area;
 
 import cn.lunadeer.dominion.api.dtos.DominionDTO;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.uis.dialog.DialogUiText;
 import cn.lunadeer.dominion.uis.dialog.components.DialogPageLayout;
 import cn.lunadeer.dominion.uis.dialog.components.DominionDialogPage;
@@ -36,12 +37,14 @@ public final class AreaPage extends AbstractDialogPage {
                                 ignored -> {}))
                 .action("resize", values, LAYOUT.buttonWidth(),
                         (viewer, response) -> nav.push(viewer,
-                                route(DialogMenuId.RESIZE, dominion)))
-                .action("create-child", values, LAYOUT.buttonWidth(),
-                        (viewer, response) -> createDominionInput(viewer, dominion))
-                .action("children", values, LAYOUT.buttonWidth(),
-                        (viewer, response) -> nav.push(viewer,
-                                route(DialogMenuId.CHILD_LIST, dominion)));
+                                route(DialogMenuId.RESIZE, dominion)));
+        if (!ExtraConfiguration.ui.hideCreateChildDominionButton) {
+            page.action("create-child", values, LAYOUT.buttonWidth(),
+                    (viewer, response) -> createDominionInput(viewer, dominion));
+        }
+        page.action("children", values, LAYOUT.buttonWidth(),
+                (viewer, response) -> nav.push(viewer,
+                        route(DialogMenuId.CHILD_LIST, dominion)));
         commonFooter(page);
         return page.build();
     }

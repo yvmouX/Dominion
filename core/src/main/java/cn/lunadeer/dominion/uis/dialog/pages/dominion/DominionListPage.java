@@ -2,6 +2,7 @@ package cn.lunadeer.dominion.uis.dialog.pages.dominion;
 
 import cn.lunadeer.dominion.api.dtos.DominionDTO;
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.uis.dialog.DialogUiText;
 import cn.lunadeer.dominion.uis.dialog.components.DialogListStyle;
 import cn.lunadeer.dominion.uis.dialog.components.DialogListTemplate;
@@ -64,8 +65,10 @@ public final class DominionListPage extends AbstractDialogPage {
             dominions = managedDominions(player);
             title = config.text("titles.my-dominions");
         }
-        boolean hasCreateButton = id(route) == DialogMenuId.DOMINION_LIST
-                || id(route) == DialogMenuId.CHILD_LIST;
+        boolean hasCreateButton = (id(route) == DialogMenuId.DOMINION_LIST
+                        && !ExtraConfiguration.ui.hideCreateDominionButton)
+                || (id(route) == DialogMenuId.CHILD_LIST
+                        && !ExtraConfiguration.ui.hideCreateChildDominionButton);
         DialogListStyle style = hasCreateButton ? CREATE_STYLE : STYLE;
         Map<String, Object> titleValues = Map.of("title", title);
         if (DialogListTemplate.isSearchPage(route)) {

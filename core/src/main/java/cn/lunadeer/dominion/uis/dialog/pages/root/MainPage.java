@@ -1,6 +1,7 @@
 package cn.lunadeer.dominion.uis.dialog.pages.root;
 
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.uis.DominionUi;
 import cn.lunadeer.dominion.uis.dialog.DialogUiText;
 import cn.lunadeer.dominion.uis.dialog.components.DialogPageLayout;
@@ -48,12 +49,16 @@ public final class MainPage extends AbstractDialogPage {
                             (viewer, response) -> nav.push(viewer,
                                     DialogRoute.of(DialogMenuId.ADMIN_PLAYER_DOMINIONS)));
         }
-        page.action("help", Map.of(), LAYOUT.buttonWidth(), (viewer, response) -> {
-                    Notification.info(viewer, Configuration.externalLinks.documentation);
-                    ui.close(viewer);
-                })
-                .action("ui", Map.of(), LAYOUT.buttonWidth(),
-                        (viewer, response) -> DominionUi.setPreferenceAndOpen(viewer, UiMode.CHEST));
+        if (!ExtraConfiguration.ui.hideHelpButton) {
+            page.action("help", Map.of(), LAYOUT.buttonWidth(), (viewer, response) -> {
+                Notification.info(viewer, Configuration.externalLinks.documentation);
+                ui.close(viewer);
+            });
+        }
+        if (!ExtraConfiguration.ui.hideSwitchUiButton) {
+            page.action("ui", Map.of(), LAYOUT.buttonWidth(),
+                    (viewer, response) -> DominionUi.setPreferenceAndOpen(viewer, UiMode.CHEST));
+        }
         return page.build(3, closeButton(page));
     }
 }

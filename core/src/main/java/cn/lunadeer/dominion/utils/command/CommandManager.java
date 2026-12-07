@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /**
@@ -33,6 +34,7 @@ public class CommandManager implements TabExecutor, Listener {
     private static String rootCommand;
     private final JavaPlugin plugin;
     private Consumer<CommandSender> rootCommandConsumer = null;
+    private BiPredicate<CommandSender, String> hiddenCommandFilter = (sender, cmd) -> false;
     public SecondaryCommand helpCommand;
 
     public static CommandManager getInstance() {
@@ -145,6 +147,14 @@ public class CommandManager implements TabExecutor, Listener {
     }
 
 
+    public void setHiddenCommandFilter(BiPredicate<CommandSender, String> hiddenCommandFilter) {
+        this.hiddenCommandFilter = hiddenCommandFilter != null ? hiddenCommandFilter : (sender, cmd) -> false;
+    }
+
+    private boolean isHidden(CommandSender sender, String commandName) {
+        return hiddenCommandFilter.test(sender, commandName);
+    }
+
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (strings.length == 0) {
@@ -155,6 +165,9 @@ public class CommandManager implements TabExecutor, Listener {
                     commandSender.sendMessage(e.getMessage());
                 }
             }
+            return true;
+        }
+        if (isHidden(commandSender, strings[0])) {
             return true;
         }
         SecondaryCommand cmd = getCommand(strings[0]);
@@ -174,8 +187,12 @@ public class CommandManager implements TabExecutor, Listener {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (strings.length == 1) {
             return new ArrayList<>(commandsUsable.keySet().stream()
+                    .filter(cmd -> !isHidden(commandSender, cmd))
                     .filter(cmd -> cmd.startsWith(strings[0]))
                     .toList());
+        }
+        if (isHidden(commandSender, strings[0])) {
+            return Collections.emptyList();
         }
         SecondaryCommand cmd = getCommand(strings[0]);
         if (cmd == null) {
@@ -198,6 +215,12 @@ public class CommandManager implements TabExecutor, Listener {
         if (commands.isEmpty()) {
             return;
         }
+        List<String> visibleCommands = commandsUsable.keySet().stream()
+                .filter(cmd -> !isHidden(sender, cmd))
+                .toList();
+        if (visibleCommands.isEmpty()) {
+            return;
+        }
         int pageSize = sender instanceof Player ? 10 : 25; // Number of commands per page
         int page;
         try {
@@ -206,7 +229,7 @@ public class CommandManager implements TabExecutor, Listener {
             // If pageStr is not a valid number, default to page 1
             page = 1;
         }
-        int totalPages = (int) Math.ceil((double) commandsUsable.size() / pageSize);
+        int totalPages = (int) Math.ceil((double) visibleCommands.size() / pageSize);
         if (page < 1) {
             page = 1;
         }
@@ -214,21 +237,18 @@ public class CommandManager implements TabExecutor, Listener {
             page = totalPages;
         }
 
-        String header = "&a------------ [" + pageStr + "/" + totalPages + "] ------------";
+        String header = "&a------------ [" + page + "/" + totalPages + "] ------------";
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&', header));
 
         int start = (page - 1) * pageSize;
-        int end = Math.min(start + pageSize, commandsUsable.size());
-        int index = 0;
-        for (String cmd : commandsUsable.keySet()) {
-            if (index >= start && index < end) {
-                String line = commandsUsable.get(cmd).getUsage();
-                if (!commandsUsable.get(cmd).getDescription().isEmpty()) {
-                    line += "&8 - &b" + commandsUsable.get(cmd).getDescription();
-                }
-                sender.sendMessage(ChatColor.translateAlternateColorCodes('&', line));
+        int end = Math.min(start + pageSize, visibleCommands.size());
+        for (int index = start; index < end; index++) {
+            SecondaryCommand usable = commandsUsable.get(visibleCommands.get(index));
+            String line = usable.getUsage();
+            if (!usable.getDescription().isEmpty()) {
+                line += "&8 - &b" + usable.getDescription();
             }
-            index++;
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', line));
         }
     }
 }

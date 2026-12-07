@@ -2,6 +2,7 @@ package cn.lunadeer.dominion;
 
 import cn.lunadeer.dominion.cache.CacheManager;
 import cn.lunadeer.dominion.configuration.Configuration;
+import cn.lunadeer.dominion.configuration.ExtraConfiguration;
 import cn.lunadeer.dominion.configuration.Language;
 import cn.lunadeer.dominion.events.EventsRegister;
 import cn.lunadeer.dominion.managers.HooksManager;
@@ -105,6 +106,7 @@ public final class Dominion extends JavaPlugin {
                 CommandManager.getInstance().helpCommand.run(sender, new String[]{"help", "1"});
             }
         });
+        commandManager.setHiddenCommandFilter((sender, cmd) -> ExtraConfiguration.isCommandHidden(cmd, sender));
 
         bStatsMetrics metrics = new bStatsMetrics(this, 21445);
         metrics.addCustomChart(new bStatsMetrics.SimplePie("database", () -> Configuration.database.type));
