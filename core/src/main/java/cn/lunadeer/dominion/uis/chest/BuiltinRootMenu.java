@@ -30,15 +30,25 @@ final class BuiltinRootMenu extends AbstractBuiltinMenu {
     MenuView main(Player player, MenuSession session) {
         MenuViewBuilder view = new MenuViewBuilder(player, session, config, "main", Map.of());
         view.item("info", Map.of(), null, null);
-        view.item("dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.DOMINION_LIST)));
+        if (!ExtraConfiguration.ui.hideMyDominionsButton) {
+            view.item("dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.DOMINION_LIST)));
+        }
         if (!ExtraConfiguration.ui.hideCreateDominionButton) {
             view.item("create", Map.of(), null, click -> createDominionInput(player, null));
         }
-        view.item("templates", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TEMPLATE_LIST)));
-        view.item("titles", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TITLE_LIST)));
+        if (!ExtraConfiguration.ui.hideTemplatesButton) {
+            view.item("templates", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TEMPLATE_LIST)));
+        }
+        if (!ExtraConfiguration.ui.hideGroupTitlesButton) {
+            view.item("titles", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.TITLE_LIST)));
+        }
         if (player.hasPermission(adminPermission)) {
-            view.item("all", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ALL_DOMINIONS)));
-            view.item("player-dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ADMIN_PLAYER_DOMINIONS)));
+            if (!ExtraConfiguration.ui.hideAllDominionsButton) {
+                view.item("all", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ALL_DOMINIONS)));
+            }
+            if (!ExtraConfiguration.ui.hidePlayerDominionsButton) {
+                view.item("player-dominions", Map.of(), null, click -> nav.push(player, MenuRoute.of(MenuId.ADMIN_PLAYER_DOMINIONS)));
+            }
         }
         if (!ExtraConfiguration.ui.hideHelpButton) {
             view.item("help", Map.of(), null, click -> {

@@ -31,23 +31,33 @@ public final class MainPage extends AbstractDialogPage {
 
     public DialogSpec render(Player player, DialogMenuSession session) {
         DominionDialogPage page = new DominionDialogPage(config, "main", Map.of(), LAYOUT)
-                .summary("info", Map.of())
-                .action("dominions", Map.of(), LAYOUT.buttonWidth(),
-                        (viewer, response) -> nav.push(viewer,
-                                DialogRoute.of(DialogMenuId.DOMINION_LIST)))
-                .action("templates", Map.of(), LAYOUT.buttonWidth(),
-                        (viewer, response) -> nav.push(viewer,
-                                DialogRoute.of(DialogMenuId.TEMPLATE_LIST)))
-                .action("titles", Map.of(), LAYOUT.buttonWidth(),
-                        (viewer, response) -> nav.push(viewer,
-                                DialogRoute.of(DialogMenuId.TITLE_LIST)));
+                .summary("info", Map.of());
+        if (!ExtraConfiguration.ui.hideMyDominionsButton) {
+            page.action("dominions", Map.of(), LAYOUT.buttonWidth(),
+                    (viewer, response) -> nav.push(viewer,
+                            DialogRoute.of(DialogMenuId.DOMINION_LIST)));
+        }
+        if (!ExtraConfiguration.ui.hideTemplatesButton) {
+            page.action("templates", Map.of(), LAYOUT.buttonWidth(),
+                    (viewer, response) -> nav.push(viewer,
+                            DialogRoute.of(DialogMenuId.TEMPLATE_LIST)));
+        }
+        if (!ExtraConfiguration.ui.hideGroupTitlesButton) {
+            page.action("titles", Map.of(), LAYOUT.buttonWidth(),
+                    (viewer, response) -> nav.push(viewer,
+                            DialogRoute.of(DialogMenuId.TITLE_LIST)));
+        }
         if (player.hasPermission(adminPermission)) {
-            page.action("all", Map.of(), LAYOUT.buttonWidth(),
-                            (viewer, response) -> nav.push(viewer,
-                                    DialogRoute.of(DialogMenuId.ALL_DOMINIONS)))
-                    .action("player-dominions", Map.of(), LAYOUT.buttonWidth(),
-                            (viewer, response) -> nav.push(viewer,
-                                    DialogRoute.of(DialogMenuId.ADMIN_PLAYER_DOMINIONS)));
+            if (!ExtraConfiguration.ui.hideAllDominionsButton) {
+                page.action("all", Map.of(), LAYOUT.buttonWidth(),
+                        (viewer, response) -> nav.push(viewer,
+                                DialogRoute.of(DialogMenuId.ALL_DOMINIONS)));
+            }
+            if (!ExtraConfiguration.ui.hidePlayerDominionsButton) {
+                page.action("player-dominions", Map.of(), LAYOUT.buttonWidth(),
+                        (viewer, response) -> nav.push(viewer,
+                                DialogRoute.of(DialogMenuId.ADMIN_PLAYER_DOMINIONS)));
+            }
         }
         if (!ExtraConfiguration.ui.hideHelpButton) {
             page.action("help", Map.of(), LAYOUT.buttonWidth(), (viewer, response) -> {

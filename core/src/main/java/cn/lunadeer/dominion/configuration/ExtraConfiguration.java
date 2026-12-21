@@ -19,11 +19,26 @@ public class ExtraConfiguration extends ConfigurationFile {
     public static Ui ui = new Ui();
 
     public static class Ui extends ConfigurationPart {
+        @Comments("Hide the 'My Dominions' button in the main menu.")
+        public boolean hideMyDominionsButton = false;
+
         @Comments("Hide the create dominion button in 'My Dominions' (and Chest UI main menu).")
         public boolean hideCreateDominionButton = false;
 
         @Comments("Hide the create child dominion button in child list and area menus.")
         public boolean hideCreateChildDominionButton = false;
+
+        @Comments("Hide the 'Privilege Templates' button in the main menu.")
+        public boolean hideTemplatesButton = false;
+
+        @Comments("Hide the 'Group Titles' button in the main menu.")
+        public boolean hideGroupTitlesButton = false;
+
+        @Comments("Hide the 'All Dominions' button in the main menu.")
+        public boolean hideAllDominionsButton = false;
+
+        @Comments("Hide the 'Player Dominion Lookup' button in the main menu.")
+        public boolean hidePlayerDominionsButton = false;
 
         @Comments("Hide the 'Help' button in the main menu.")
         public boolean hideHelpButton = false;
