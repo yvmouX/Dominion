@@ -54,6 +54,18 @@ public class ExtraConfiguration extends ConfigurationFile {
     public static Commands commands = new Commands();
 
     public static class Commands extends ConfigurationPart {
+        @Comments({
+                "Block players from executing /dom (/dominion) and all subcommands directly,",
+                "and hide /dom and /dominion from client command completion."
+        })
+        public boolean disableAllPlayerCommands = false;
+
+        @Comments({
+                "Message sent to a player when blocked by disable-all-player-commands.",
+                "Supports legacy '&' color codes and MiniMessage. Leave empty (\"\") to block silently."
+        })
+        public String disabledCommandMessage = "";
+
         @Comments("Hide dominion creation commands: create, create_sub, auto_create, auto_create_sub.")
         public boolean hideCreateCommands = false;
 
@@ -73,6 +85,20 @@ public class ExtraConfiguration extends ConfigurationFile {
         public boolean adminBypass = false;
     }
 
+    @Comments("Player-facing messages when opening menus via /dom open_ui. Leave empty (\"\") to skip sending.")
+    public static OpenUiMessages openUiMessages = new OpenUiMessages();
+
+    public static class OpenUiMessages extends ConfigurationPart {
+        @Comments("Sent to target player when --current is used while not standing in any dominion.")
+        public String notInDominion = "";
+
+        @Comments("Sent to target player when opening a dominion page for {0} without management permission.")
+        public String noManagePermission = "";
+
+        @Comments("Sent to target player when the requested dominion {0} does not exist.")
+        public String dominionNotFound = "";
+    }
+
     @HandleManually
     private static volatile Set<String> effectiveHiddenCommands = Collections.emptySet();
 
@@ -80,6 +106,7 @@ public class ExtraConfiguration extends ConfigurationFile {
     public static void resetDefaults() {
         ui = new Ui();
         commands = new Commands();
+        openUiMessages = new OpenUiMessages();
     }
 
     @PostProcess
@@ -123,9 +150,22 @@ public class ExtraConfiguration extends ConfigurationFile {
         ConfigurationManager.load(ExtraConfiguration.class, file);
     }
 
+    public static boolean areAllPlayerCommandsDisabled(CommandSender sender) {
+        if (!(sender instanceof Player)) {
+            return false;
+        }
+        if (commands.adminBypass && sender.hasPermission(Dominion.adminPermission)) {
+            return false;
+        }
+        return commands.disableAllPlayerCommands;
+    }
+
     public static boolean isCommandHidden(String commandName, CommandSender sender) {
         if (commandName == null || !(sender instanceof Player)) {
             return false;
+        }
+        if (areAllPlayerCommandsDisabled(sender)) {
+            return true;
         }
         if (commands.adminBypass && sender.hasPermission(Dominion.adminPermission)) {
             return false;

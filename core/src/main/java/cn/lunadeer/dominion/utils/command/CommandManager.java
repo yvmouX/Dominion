@@ -1,5 +1,6 @@
 package cn.lunadeer.dominion.utils.command;
 
+import cn.lunadeer.dominion.utils.scheduler.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -8,6 +9,7 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -16,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Manages the registration and execution of commands.
@@ -35,6 +38,8 @@ public class CommandManager implements TabExecutor, Listener {
     private final JavaPlugin plugin;
     private Consumer<CommandSender> rootCommandConsumer = null;
     private BiPredicate<CommandSender, String> hiddenCommandFilter = (sender, cmd) -> false;
+    private Predicate<CommandSender> rootCommandBlockedFilter = sender -> false;
+    private Consumer<CommandSender> blockedCommandHandler = sender -> {};
     public SecondaryCommand helpCommand;
 
     public static CommandManager getInstance() {
@@ -151,12 +156,66 @@ public class CommandManager implements TabExecutor, Listener {
         this.hiddenCommandFilter = hiddenCommandFilter != null ? hiddenCommandFilter : (sender, cmd) -> false;
     }
 
+    public void setRootCommandBlockedFilter(Predicate<CommandSender> rootCommandBlockedFilter) {
+        this.rootCommandBlockedFilter = rootCommandBlockedFilter != null ? rootCommandBlockedFilter : sender -> false;
+    }
+
+    public void setBlockedCommandHandler(Consumer<CommandSender> blockedCommandHandler) {
+        this.blockedCommandHandler = blockedCommandHandler != null ? blockedCommandHandler : sender -> {};
+    }
+
+    public boolean isRootCommandBlocked(CommandSender sender) {
+        return rootCommandBlockedFilter.test(sender);
+    }
+
     private boolean isHidden(CommandSender sender, String commandName) {
-        return hiddenCommandFilter.test(sender, commandName);
+        return isRootCommandBlocked(sender) || hiddenCommandFilter.test(sender, commandName);
+    }
+
+    @EventHandler
+    public void onPlayerCommandSend(PlayerCommandSendEvent event) {
+        if (!isRootCommandBlocked(event.getPlayer())) {
+            return;
+        }
+        Set<String> namesToHide = collectRootCommandLabels();
+        event.getCommands().removeIf(cmd -> cmd != null && namesToHide.contains(cmd.toLowerCase(Locale.ROOT)));
+    }
+
+    public void refreshOnlinePlayerCommands() {
+        for (Player online : plugin.getServer().getOnlinePlayers()) {
+            Scheduler.runEntityTask(online::updateCommands, online);
+        }
+    }
+
+    private Set<String> collectRootCommandLabels() {
+        Set<String> labels = new HashSet<>();
+        String rawRoot = rootCommand != null && rootCommand.startsWith("/")
+                ? rootCommand.substring(1).toLowerCase(Locale.ROOT)
+                : (rootCommand == null ? "dominion" : rootCommand.toLowerCase(Locale.ROOT));
+        String pluginPrefix = plugin.getName().toLowerCase(Locale.ROOT) + ":";
+        labels.add(rawRoot);
+        labels.add(pluginPrefix + rawRoot);
+        labels.add("dom");
+        labels.add(pluginPrefix + "dom");
+        org.bukkit.command.PluginCommand pluginCommand = Bukkit.getPluginCommand(rawRoot);
+        if (pluginCommand != null) {
+            for (String alias : pluginCommand.getAliases()) {
+                if (alias != null && !alias.isBlank()) {
+                    String lower = alias.trim().toLowerCase(Locale.ROOT);
+                    labels.add(lower);
+                    labels.add(pluginPrefix + lower);
+                }
+            }
+        }
+        return labels;
     }
 
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+        if (isRootCommandBlocked(commandSender)) {
+            blockedCommandHandler.accept(commandSender);
+            return true;
+        }
         if (strings.length == 0) {
             if (rootCommandConsumer != null) {
                 try {
@@ -185,6 +244,9 @@ public class CommandManager implements TabExecutor, Listener {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+        if (isRootCommandBlocked(commandSender)) {
+            return Collections.emptyList();
+        }
         if (strings.length == 1) {
             return new ArrayList<>(commandsUsable.keySet().stream()
                     .filter(cmd -> !isHidden(commandSender, cmd))

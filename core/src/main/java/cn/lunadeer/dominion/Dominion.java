@@ -107,6 +107,13 @@ public final class Dominion extends JavaPlugin {
             }
         });
         commandManager.setHiddenCommandFilter((sender, cmd) -> ExtraConfiguration.isCommandHidden(cmd, sender));
+        commandManager.setRootCommandBlockedFilter(ExtraConfiguration::areAllPlayerCommandsDisabled);
+        commandManager.setBlockedCommandHandler(sender -> {
+            String msg = ExtraConfiguration.commands.disabledCommandMessage;
+            if (msg != null && !msg.trim().isEmpty()) {
+                Notification.warn(sender, msg);
+            }
+        });
 
         bStatsMetrics metrics = new bStatsMetrics(this, 21445);
         metrics.addCustomChart(new bStatsMetrics.SimplePie("database", () -> Configuration.database.type));

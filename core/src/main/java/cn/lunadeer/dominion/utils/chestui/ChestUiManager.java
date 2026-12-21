@@ -61,6 +61,26 @@ public final class ChestUiManager implements Listener {
         }, player);
     }
 
+    public void openRoutes(Player player, java.util.List<MenuRoute> stack) {
+        if (stack == null || stack.isEmpty()) {
+            openMain(player);
+            return;
+        }
+        Scheduler.runEntityTask(() -> {
+            closeSession(player, false);
+            MenuSession session = new MenuSession(player.getUniqueId(), homeRoute);
+            for (int i = 0; i < stack.size(); i++) {
+                MenuRoute route = stack.get(i);
+                if (i == 0 && route.id().equals(homeRoute.id())) {
+                    continue;
+                }
+                session.push(route);
+            }
+            sessions.put(player.getUniqueId(), session);
+            render(player, session);
+        }, player);
+    }
+
     public void reload(String language) {
         try {
             config.load(language);

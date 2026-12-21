@@ -53,6 +53,8 @@ class ExtraConfigurationTest {
         assertTrue(savedDefault.contains("hide-player-dominions-button: false"));
         assertTrue(savedDefault.contains("hide-help-button: false"));
         assertTrue(savedDefault.contains("hide-switch-ui-button: false"));
+        assertTrue(savedDefault.contains("disable-all-player-commands: false"));
+        assertTrue(savedDefault.contains("open-ui-messages:"));
 
         assertFalse(ExtraConfiguration.ui.hideMyDominionsButton);
         assertFalse(ExtraConfiguration.ui.hideCreateDominionButton);
@@ -64,9 +66,14 @@ class ExtraConfigurationTest {
         assertFalse(ExtraConfiguration.ui.hideHelpButton);
         assertFalse(ExtraConfiguration.ui.hideSwitchUiButton);
         assertFalse(ExtraConfiguration.ui.forceDefaultUi);
+        assertFalse(ExtraConfiguration.commands.disableAllPlayerCommands);
+        assertEquals("", ExtraConfiguration.commands.disabledCommandMessage);
         assertFalse(ExtraConfiguration.commands.hideCreateCommands);
         assertFalse(ExtraConfiguration.commands.hideHelpCommand);
         assertFalse(ExtraConfiguration.commands.hideUiCommand);
+        assertEquals("", ExtraConfiguration.openUiMessages.notInDominion);
+        assertEquals("", ExtraConfiguration.openUiMessages.noManagePermission);
+        assertEquals("", ExtraConfiguration.openUiMessages.dominionNotFound);
 
         Files.writeString(file.toPath(), """
                 ui:

@@ -79,6 +79,34 @@ public final class DominionDialogUi implements DialogMenuUi, Listener {
         }, player);
     }
 
+    public void openRoutes(Player player, java.util.List<DialogRoute> stack, Runnable fallbackToChest) {
+        if (stack == null || stack.isEmpty()) {
+            openMain(player);
+            return;
+        }
+        Scheduler.runEntityTask(() -> {
+            if (!available(player)) {
+                if (fallbackToChest != null) {
+                    fallbackToChest.run();
+                } else {
+                    DominionUi.openChest(player);
+                }
+                return;
+            }
+            closeSession(player, false);
+            DialogMenuSession session = new DialogMenuSession(player.getUniqueId(), homeRoute);
+            for (int i = 0; i < stack.size(); i++) {
+                DialogRoute route = stack.get(i);
+                if (i == 0 && route.id().equals(homeRoute.id())) {
+                    continue;
+                }
+                session.push(route);
+            }
+            sessions.put(player.getUniqueId(), session);
+            render(player, session);
+        }, player);
+    }
+
     public void reload() {
         try {
             text.load(Configuration.language);

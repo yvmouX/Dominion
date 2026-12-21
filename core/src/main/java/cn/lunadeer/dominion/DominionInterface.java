@@ -175,6 +175,10 @@ public class DominionInterface extends DominionAPI {
     public void reloadConfig() throws Exception {
         Configuration.loadConfigurationAndDatabase(Bukkit.getConsoleSender());
         DominionUi.reload();
+        try {
+            cn.lunadeer.dominion.utils.command.CommandManager.getInstance().refreshOnlinePlayerCommands();
+        } catch (IllegalStateException ignored) {
+        }
     }
 
     @Override

@@ -25,6 +25,10 @@ public final class DominionChestUi {
         if (manager != null) manager.openMain(player);
     }
 
+    public static void openRoutes(Player player, java.util.List<MenuRoute> stack) {
+        if (manager != null) manager.openRoutes(player, stack);
+    }
+
     public static void reload() {
         if (manager != null) manager.reload(Configuration.language);
     }
