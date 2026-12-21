@@ -82,3 +82,30 @@ dom open_ui <在线玩家名> [页面=main] [领地名|--current]
 | `appearance` | 外观与进出提示语 | `dom open_ui %player_name% appearance --current` |
 | `ownership` | 所有权转让与删除 | `dom open_ui %player_name% ownership --current` |
 | `other` | 其他管理项（Dialog 模式专属聚合页） | `dom open_ui %player_name% other --current` |
+
+---
+
+## 三、箱子界面（`languages/chest-ui/layout.yml`）配置驱动按钮动作
+
+在 `plugins/Dominion/languages/chest-ui/layout.yml` 的任意 `menus.<菜单ID>.items.<元素名>` 下（既支持覆盖 `back` 等内置按钮，也支持在 `symbols` + `layout` + `items` + `texts/<lang>.yml` 中新增自定义按钮符号），现可配置点击动作并支持 `/dom reload config` 热生效：
+
+```yaml
+      back:
+        material: ARROW
+        # 可选：仅在指定路由生效（例如 dominion-list 同时承载 DOMINION_LIST / CHILD_LIST / COPY_SOURCE，
+        # 限定 DOMINION_LIST 后，「子家园」页的返回仍正常退回该家园的控制面板）
+        only-routes:
+        - DOMINION_LIST
+        # 亦支持 exclude-routes: [...]、left-commands: [...]、right-commands: [...]
+        commands:
+        - '[close]'
+        - '[console] trmenu open 领地与家园 {player}'
+```
+
+### 支持的动作前缀与变量
+- `[console] <命令>`（或 `console: <命令>`）：以控制台身份在全局区域线程安全派发命令
+- `[player] <命令>`（或 `player: <命令>`）：以点击玩家身份在玩家实体线程执行命令
+- `[close]` / `[back]` / `[home]`：关闭当前箱子界面 / 返回上一层 / 回到菜单首页
+- `[default]`：调用该按钮原有的内置默认点击行为
+- `[tell] <消息>`：向点击玩家发送支持 `&` 颜色码与 MiniMessage 的提示消息
+- **内置变量**：`{player}` / `{player_name}` / `%player_name%`、`{uuid}`、`{world}`、当前菜单上下文占位符（如 `{dominion}`、`{template}`）及 PlaceholderAPI 变量

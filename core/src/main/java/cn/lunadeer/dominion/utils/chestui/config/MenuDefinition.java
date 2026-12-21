@@ -8,12 +8,15 @@ public final class MenuDefinition {
     private final int rows;
     private final Map<String, List<Integer>> slots;
     private final Map<String, ItemAppearance> appearances;
+    private final Map<String, ItemActionSpec> actions;
 
     private MenuDefinition(int rows, Map<String, List<Integer>> slots,
-                           Map<String, ItemAppearance> appearances) {
+                           Map<String, ItemAppearance> appearances,
+                           Map<String, ItemActionSpec> actions) {
         this.rows = rows;
         this.slots = slots;
         this.appearances = appearances;
+        this.actions = actions;
     }
 
     public int rows() {
@@ -38,11 +41,15 @@ public final class MenuDefinition {
                 appearances.getOrDefault("default", new ItemAppearance(org.bukkit.Material.STONE, 1, null, false, false)));
     }
 
+    public ItemActionSpec actions(String element) {
+        return actions.getOrDefault(element, ItemActionSpec.EMPTY);
+    }
+
     boolean hasItemModel() {
         return appearances.values().stream().anyMatch(appearance -> appearance.itemModel() != null);
     }
 
-    static MenuDefinition read(ConfigurationSection section) {
+    public static MenuDefinition read(ConfigurationSection section) {
         if (section == null) throw new IllegalArgumentException("missing menu section");
         List<String> layout = section.getStringList("layout");
         if (layout.isEmpty() || layout.size() > 6) throw new IllegalArgumentException("layout must contain 1-6 rows");
@@ -73,12 +80,18 @@ public final class MenuDefinition {
             }
         }
         Map<String, ItemAppearance> appearances = new HashMap<>();
+        Map<String, ItemActionSpec> actions = new HashMap<>();
         ConfigurationSection items = section.getConfigurationSection("items");
         if (items != null) {
             for (String key : items.getKeys(false)) {
-                appearances.put(key, ItemAppearance.read(items.getConfigurationSection(key)));
+                ConfigurationSection itemSection = items.getConfigurationSection(key);
+                appearances.put(key, ItemAppearance.read(itemSection));
+                ItemActionSpec actionSpec = ItemActionSpec.read(itemSection);
+                if (actionSpec.hasAnyActions()) {
+                    actions.put(key, actionSpec);
+                }
             }
         }
-        return new MenuDefinition(layout.size(), Map.copyOf(slots), Map.copyOf(appearances));
+        return new MenuDefinition(layout.size(), Map.copyOf(slots), Map.copyOf(appearances), Map.copyOf(actions));
     }
 }

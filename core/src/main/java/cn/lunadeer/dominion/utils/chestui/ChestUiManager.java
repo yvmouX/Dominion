@@ -56,6 +56,7 @@ public final class ChestUiManager implements Listener {
         Scheduler.runEntityTask(() -> {
             closeSession(player, false);
             MenuSession session = new MenuSession(player.getUniqueId(), homeRoute);
+            session.attach(this);
             sessions.put(player.getUniqueId(), session);
             render(player, session);
         }, player);
@@ -69,6 +70,7 @@ public final class ChestUiManager implements Listener {
         Scheduler.runEntityTask(() -> {
             closeSession(player, false);
             MenuSession session = new MenuSession(player.getUniqueId(), homeRoute);
+            session.attach(this);
             for (int i = 0; i < stack.size(); i++) {
                 MenuRoute route = stack.get(i);
                 if (i == 0 && route.id().equals(homeRoute.id())) {

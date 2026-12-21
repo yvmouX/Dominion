@@ -17,12 +17,15 @@ public final class MenuSession {
     private boolean busy;
     private long asyncGeneration;
     private Consumer<Player> confirmation;
+    private ChestUiManager manager;
 
     public MenuSession(UUID playerId, MenuRoute homeRoute) {
         this.playerId = playerId;
         this.homeRoute = homeRoute;
         this.current = homeRoute;
     }
+    void attach(ChestUiManager manager) { this.manager = manager; }
+    ChestUiManager manager() { return manager; }
     public UUID playerId() { return playerId; }
     public MenuRoute current() { return current; }
     public long revision() { return revision; }

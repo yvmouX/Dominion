@@ -1,9 +1,8 @@
 # Dominion chest UI layout. Every row must contain exactly nine characters.
-# Symbols select fixed semantic elements; changing symbols never executes commands.
-# Omit a symbol row to hide that action.
+# Omit a symbol from layout rows to hide that element.
 #
 # =============================================================================
-# Item appearance reference (all fields optional, defaults shown):
+# Item appearance & action reference (all fields optional, defaults shown):
 #
 #   my-element:
 #     material: STONE               # Bukkit Material enum (default: STONE)
@@ -16,6 +15,11 @@
 #       - HIDE_ENCHANTS
 #       - HIDE_ATTRIBUTES
 #     head-source: dynamic          # dynamic | viewer | none | <UUID>
+#     only-routes: []               # optional MenuId whitelist (e.g. [DOMINION_LIST])
+#     exclude-routes: []            # optional MenuId blacklist
+#     commands: []                  # click actions ([console] / [player] / [close] / [back] / [home] / [default] / [tell])
+#     left-commands: []             # optional left-click override
+#     right-commands: []            # optional right-click override
 #                                   #   dynamic - UUID passed by Java code
 #                                   #   viewer  - always the viewing player
 #                                   #   none    - no skull texture
