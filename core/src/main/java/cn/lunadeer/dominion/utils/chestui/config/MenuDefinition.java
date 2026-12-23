@@ -5,15 +5,19 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.util.*;
 
 public final class MenuDefinition {
+    public record BackgroundSpec(String image, int shift) {}
+
     private final int rows;
+    private final BackgroundSpec background;
     private final Map<String, List<Integer>> slots;
     private final Map<String, ItemAppearance> appearances;
     private final Map<String, ItemActionSpec> actions;
 
-    private MenuDefinition(int rows, Map<String, List<Integer>> slots,
+    private MenuDefinition(int rows, BackgroundSpec background, Map<String, List<Integer>> slots,
                            Map<String, ItemAppearance> appearances,
                            Map<String, ItemActionSpec> actions) {
         this.rows = rows;
+        this.background = background;
         this.slots = slots;
         this.appearances = appearances;
         this.actions = actions;
@@ -21,6 +25,10 @@ public final class MenuDefinition {
 
     public int rows() {
         return rows;
+    }
+
+    public BackgroundSpec background() {
+        return background;
     }
 
     public List<Integer> slots(String element) {
@@ -34,6 +42,10 @@ public final class MenuDefinition {
 
     public Set<String> elements() {
         return slots.keySet();
+    }
+
+    public boolean hasAppearance(String element) {
+        return appearances.containsKey(element);
     }
 
     public ItemAppearance appearance(String element) {
@@ -53,6 +65,14 @@ public final class MenuDefinition {
         if (section == null) throw new IllegalArgumentException("missing menu section");
         List<String> layout = section.getStringList("layout");
         if (layout.isEmpty() || layout.size() > 6) throw new IllegalArgumentException("layout must contain 1-6 rows");
+        BackgroundSpec background = null;
+        ConfigurationSection bgSection = section.getConfigurationSection("background");
+        if (bgSection != null) {
+            String bgImage = bgSection.getString("image");
+            if (bgImage != null && !bgImage.isBlank()) {
+                background = new BackgroundSpec(bgImage.trim(), bgSection.getInt("shift", -11));
+            }
+        }
         Map<Character, String> symbols = new HashMap<>();
         ConfigurationSection symbolSection = section.getConfigurationSection("symbols");
         if (symbolSection == null) throw new IllegalArgumentException("missing symbols section");
@@ -92,6 +112,6 @@ public final class MenuDefinition {
                 }
             }
         }
-        return new MenuDefinition(layout.size(), Map.copyOf(slots), Map.copyOf(appearances), Map.copyOf(actions));
+        return new MenuDefinition(layout.size(), background, Map.copyOf(slots), Map.copyOf(appearances), Map.copyOf(actions));
     }
 }

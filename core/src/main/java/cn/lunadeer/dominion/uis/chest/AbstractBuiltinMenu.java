@@ -93,13 +93,23 @@ abstract class AbstractBuiltinMenu {
         view.item("close", Map.of(), null, click -> ui.close(player));
     }
 
+    @FunctionalInterface
+    protected interface IndexedSlotRenderer<T> {
+        void render(int pageIndex, int slot, T value);
+    }
+
     protected <T> void renderPage(MenuViewBuilder view, MenuRoute route, List<T> values,
                                   BiConsumer<Integer, T> renderer) {
+        renderPageIndexed(view, route, values, (idx, slot, val) -> renderer.accept(slot, val));
+    }
+
+    protected <T> void renderPageIndexed(MenuViewBuilder view, MenuRoute route, List<T> values,
+                                         IndexedSlotRenderer<T> renderer) {
         List<Integer> slots = view.slots("content");
         if (slots.isEmpty()) return;
         Pagination pagination = Pagination.of(route.page(), values.size(), slots.size());
         for (int index = 0; pagination.from() + index < pagination.to(); index++) {
-            renderer.accept(slots.get(index), values.get(pagination.from() + index));
+            renderer.render(index, slots.get(index), values.get(pagination.from() + index));
         }
     }
 

@@ -5,7 +5,9 @@ import cn.lunadeer.dominion.utils.chestui.config.ChestUiConfig;
 import cn.lunadeer.dominion.utils.chestui.config.ItemActionSpec;
 import cn.lunadeer.dominion.utils.chestui.config.ItemAppearance;
 import cn.lunadeer.dominion.utils.chestui.config.MenuDefinition;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
@@ -31,11 +33,23 @@ public final class MenuViewBuilder {
         this.titlePlaceholders = titlePlaceholders == null ? Map.of() : titlePlaceholders;
         definition = config.menu(menuId);
         String title = TextRenderer.render(player, config.text("menus." + menuId + ".title"), this.titlePlaceholders);
+        Component titleComponent = resolveTitleComponent(player, definition, title);
         MenuHolder holder = new MenuHolder(player.getUniqueId(), session.revision());
-        inventory = Bukkit.createInventory(holder, definition.rows() * 9, LegacyToMiniMessage.parse(title));
+        inventory = Bukkit.createInventory(holder, definition.rows() * 9, titleComponent);
         holder.inventory(inventory);
         fillDecoration();
     }
+
+    private static Component resolveTitleComponent(Player player, MenuDefinition definition, String fallbackTitle) {
+        MenuDefinition.BackgroundSpec bg = definition.background();
+        if (bg != null && !CraftEngineBridge.isBedrock(player)) {
+            Component ceTitle = CraftEngineBridge.buildGuiImageTitle(bg.shift(), bg.image());
+            if (ceTitle != null) return ceTitle;
+        }
+        return LegacyToMiniMessage.parse(fallbackTitle);
+    }
+
+    public boolean hasAppearance(String element) { return definition.hasAppearance(element); }
 
     public List<Integer> slots(String element) { return definition.slots(element); }
 
@@ -81,9 +95,13 @@ public final class MenuViewBuilder {
     }
 
     private void fillDecoration() {
+        ItemAppearance filler = definition.appearance("filler");
+        if (filler.ceItem() == null && filler.material() == Material.AIR) {
+            return;
+        }
         String path = "menus." + menuId + ".items.filler";
         for (int slot : definition.slots("filler")) {
-            inventory.setItem(slot, ItemFactory.create(player, definition.appearance("filler"),
+            inventory.setItem(slot, ItemFactory.create(player, filler,
                     config.text(path + ".name"), config.textList(path + ".lore"), Map.of(), null));
         }
     }

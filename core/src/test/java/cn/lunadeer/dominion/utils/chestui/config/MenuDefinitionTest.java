@@ -86,4 +86,56 @@ class MenuDefinitionTest {
             assertEquals(53, menu.firstSlot("close"), id);
         }
     }
+
+    @Test
+    void parsesBackgroundCraftEngineMaterialHideTooltipAndPairedToggles() throws Exception {
+        MenuDefinition menu = read("""
+                background:
+                  image: pt_menu:dominion/bg_flag_list
+                  shift: -48
+                required-elements: [content]
+                layout:
+                  - "*********"
+                  - "ttttttttt"
+                  - "B##PSN##X"
+                symbols: { '#': filler, '*': content, t: toggle, B: back, P: previous, S: status, N: next, X: close }
+                items:
+                  filler: { material: AIR }
+                  content: { material: LEVER, item-flags: [ALL] }
+                  toggle-on: { material: "ce:pt_menu:dominion/dom_toggle_on", hide-tooltip: true, item-flags: [ALL] }
+                  toggle-off: { ce-item: "pt_menu:dominion/dom_toggle_off" }
+                """);
+        assertNotNull(menu.background());
+        assertEquals("pt_menu:dominion/bg_flag_list", menu.background().image());
+        assertEquals(-48, menu.background().shift());
+        assertEquals(org.bukkit.Material.AIR, menu.appearance("filler").material());
+        assertNull(menu.appearance("filler").ceItem());
+        assertEquals("pt_menu:dominion/dom_toggle_on", menu.appearance("toggle-on").ceItem());
+        assertTrue(menu.appearance("toggle-on").hideTooltip());
+        assertEquals("pt_menu:dominion/dom_toggle_off", menu.appearance("toggle-off").ceItem());
+        assertTrue(menu.hasAppearance("toggle-on"));
+        assertFalse(menu.hasAppearance("toggle-mixed"));
+        assertEquals(9, menu.slots("content").size());
+        assertEquals(9, menu.slots("toggle").size());
+    }
+
+    @Test
+    void liveServerWarmOakLayoutParsesCleanlyAcrossAllTwentyOneMenus() {
+        File liveLayout = new File("../../../生存一区/plugins/Dominion/languages/chest-ui/layout.yml");
+        if (!liveLayout.isFile()) return;
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(liveLayout);
+        var menus = yaml.getConfigurationSection("menus");
+        assertNotNull(menus);
+        assertEquals(21, menus.getKeys(false).size());
+        for (String id : menus.getKeys(false)) {
+            MenuDefinition def = MenuDefinition.read(menus.getConfigurationSection(id));
+            assertNotNull(def.background(), "Missing Warm Oak background on " + id);
+            assertTrue(def.background().image().startsWith("pt_menu:dominion/bg_"), id);
+        }
+        MenuDefinition flagList = MenuDefinition.read(menus.getConfigurationSection("flag-list"));
+        assertEquals(18, flagList.slots("content").size());
+        assertEquals(18, flagList.slots("toggle").size());
+        assertTrue(flagList.hasAppearance("toggle-on"));
+        assertTrue(flagList.hasAppearance("toggle-off"));
+    }
 }

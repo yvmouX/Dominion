@@ -81,8 +81,10 @@ final class BuiltinPermissionMenu extends AbstractBuiltinMenu {
         };
         String title = configured("titles.flag-group", Map.of("title", baseTitle, "group", group.getDisplayName()));
         MenuViewBuilder view = new MenuViewBuilder(player, session, config, "flag-list", Map.of("title", title));
-        renderPage(view, route, flags, (slot, flag) -> renderFlag(
-                player, view, route, dominion, template, slot, flag));
+        List<Integer> toggleSlots = view.slots("toggle");
+        renderPageIndexed(view, route, flags, (index, slot, flag) -> renderFlag(
+                player, view, route, dominion, template, slot,
+                index < toggleSlots.size() ? toggleSlots.get(index) : -1, flag));
         listNavigation(player, view, route, flags.size());
         return view.build();
     }
@@ -111,8 +113,10 @@ final class BuiltinPermissionMenu extends AbstractBuiltinMenu {
             default -> config.text("titles.flags");
         };
         MenuViewBuilder view = new MenuViewBuilder(player, session, config, "flag-group-list", Map.of("title", title));
-        renderPage(view, route, groups, (slot, group) ->
-                renderFlagGroup(player, view, route, context, dominion, template, slot, group));
+        List<Integer> toggleSlots = view.slots("toggle");
+        renderPageIndexed(view, route, groups, (index, slot, group) ->
+                renderFlagGroup(player, view, route, context, dominion, template, slot,
+                        index < toggleSlots.size() ? toggleSlots.get(index) : -1, group));
         listNavigation(player, view, route, groups.size());
         return view.build();
     }
@@ -202,20 +206,28 @@ final class BuiltinPermissionMenu extends AbstractBuiltinMenu {
     }
 
     private void renderFlag(Player player, MenuViewBuilder view, MenuRoute route, DominionDTO dominion,
-                            TemplateDTO template, int slot, Flag flag) {
+                            TemplateDTO template, int slot, int toggleSlot, Flag flag) {
         boolean state = flagState(route, dominion, template, flag);
         Map<String, Object> values = Map.of(
                 "flag", flag.getDisplayName(),
                 "description", flag.getDescription(),
                 "state", TextRenderer.formatted(
                         state ? config.text("common.enabled") : config.text("common.disabled")));
+        cn.lunadeer.dominion.utils.chestui.ClickHandler handler =
+                click -> toggleFlag(player, route, dominion, template, flag, !state);
         view.itemAt(slot, "content", "content", values, null,
-                new ItemAppearance(flag.getMaterial(), 1, null, state, false),
-                click -> toggleFlag(player, route, dominion, template, flag, !state));
+                new ItemAppearance(flag.getMaterial(), 1, null, state, false), handler);
+        if (toggleSlot >= 0) {
+            String key = state ? "toggle-on" : "toggle-off";
+            ItemAppearance toggleApp = view.hasAppearance(key)
+                    ? view.appearance(key)
+                    : new ItemAppearance(state ? org.bukkit.Material.LIME_DYE : org.bukkit.Material.GRAY_DYE, 1, null, false, false);
+            view.itemAt(toggleSlot, "content", "content", values, null, toggleApp, handler);
+        }
     }
 
     private void renderFlagGroup(Player player, MenuViewBuilder view, MenuRoute route, MenuId context,
-                                 DominionDTO dominion, TemplateDTO template, int slot, FlagGroup<?> group) {
+                                 DominionDTO dominion, TemplateDTO template, int slot, int toggleSlot, FlagGroup<?> group) {
         List<? extends Flag> flags = group.getFlags().stream().filter(Flag::getEnable).toList();
         long enabled = flags.stream().filter(flag -> flagState(context, route, dominion, template, flag)).count();
         FlagGroupActions.State state = FlagGroupActions.state(
@@ -234,15 +246,31 @@ final class BuiltinPermissionMenu extends AbstractBuiltinMenu {
                 "enabled", enabled,
                 "total", flags.size(),
                 "state", TextRenderer.formatted(config.text(stateKey)));
+        cn.lunadeer.dominion.utils.chestui.ClickHandler handler = click -> {
+            if (isShiftClick(click)) {
+                toggleFlagGroup(player, route, context, dominion, template, flags);
+            } else {
+                nav.push(player, groupRoute(route, context, group.getId()));
+            }
+        };
         view.itemAt(slot, "content", "content", values, null,
-                new ItemAppearance(group.getMaterial(), 1, null, enabled == flags.size(), false),
-                click -> {
-                    if (isShiftClick(click)) {
-                        toggleFlagGroup(player, route, context, dominion, template, flags);
-                    } else {
-                        nav.push(player, groupRoute(route, context, group.getId()));
-                    }
-                });
+                new ItemAppearance(group.getMaterial(), 1, null, enabled == flags.size(), false), handler);
+        if (toggleSlot >= 0) {
+            String key = switch (state) {
+                case ALL_ENABLED -> "toggle-on";
+                case MIXED -> "toggle-mixed";
+                case ALL_DISABLED -> "toggle-off";
+            };
+            org.bukkit.Material fallbackMat = switch (state) {
+                case ALL_ENABLED -> org.bukkit.Material.LIME_DYE;
+                case MIXED -> org.bukkit.Material.YELLOW_DYE;
+                case ALL_DISABLED -> org.bukkit.Material.GRAY_DYE;
+            };
+            ItemAppearance toggleApp = view.hasAppearance(key)
+                    ? view.appearance(key)
+                    : new ItemAppearance(fallbackMat, 1, null, false, false);
+            view.itemAt(toggleSlot, "content", "content", values, null, toggleApp, handler);
+        }
     }
 
     private void renderGroup(Player player, MenuViewBuilder view, DominionDTO dominion, int slot, GroupDTO group) {
