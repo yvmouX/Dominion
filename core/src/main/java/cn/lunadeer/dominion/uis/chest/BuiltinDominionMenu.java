@@ -98,9 +98,6 @@ final class BuiltinDominionMenu extends AbstractBuiltinMenu {
         });
         if (id(route) == MenuId.DOMINION_LIST && !ExtraConfiguration.ui.hideCreateDominionButton) {
             view.item("primary", Map.of(), null, click -> createDominionInput(player, null));
-        } else if (id(route) == MenuId.CHILD_LIST && !ExtraConfiguration.ui.hideCreateChildDominionButton) {
-            DominionDTO parent = requireDominion(player, route.integer("dom"));
-            view.item("primary", Map.of(), null, click -> createDominionInput(player, parent));
         }
         view.item("search", Map.of(), null, click -> search(player));
         listNavigation(player, view, route, dominions.size());
