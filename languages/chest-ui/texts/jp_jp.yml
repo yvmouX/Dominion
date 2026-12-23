@@ -263,6 +263,33 @@ menus:
       close:
         name: "<red>閉じる"
         lore: []
+  area-sub:
+    title: "<dark_green>領域 · {dominion}"
+    items:
+      filler:
+        name: " "
+        lore: []
+      info:
+        name: "<green>{dominion}"
+        lore:
+          - "<gray>座標: <white>{bounds}"
+      set-teleport:
+        name: "<aqua>テレポート地点を設定"
+        lore:
+          - "<gray>現在地を設定します。"
+      resize:
+        name: "<yellow>サイズ変更"
+        lore:
+          - "<gray>各方向へ拡張または縮小します。"
+      back:
+        name: "<yellow>戻る"
+        lore: []
+      home:
+        name: "<white>メインメニュー"
+        lore: []
+      close:
+        name: "<red>閉じる"
+        lore: []
   permissions:
     title: "<dark_green>権限 · {dominion}"
     items:

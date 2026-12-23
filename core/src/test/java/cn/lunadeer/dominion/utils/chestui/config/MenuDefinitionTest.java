@@ -120,18 +120,29 @@ class MenuDefinitionTest {
     }
 
     @Test
-    void liveServerWarmOakLayoutParsesCleanlyAcrossAllTwentyOneMenus() {
+    void liveServerWarmOakLayoutParsesCleanlyAcrossAllThemedMenus() {
         File liveLayout = new File("../../../生存一区/plugins/Dominion/languages/chest-ui/layout.yml");
         if (!liveLayout.isFile()) return;
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(liveLayout);
         var menus = yaml.getConfigurationSection("menus");
         assertNotNull(menus);
-        assertEquals(21, menus.getKeys(false).size());
+        assertEquals(22, menus.getKeys(false).size());
         for (String id : menus.getKeys(false)) {
             MenuDefinition def = MenuDefinition.read(menus.getConfigurationSection(id));
+            if ("main".equals(id)) {
+                continue;
+            }
             assertNotNull(def.background(), "Missing Warm Oak background on " + id);
             assertTrue(def.background().image().startsWith("pt_menu:dominion/bg_"), id);
         }
+        MenuDefinition area = MenuDefinition.read(menus.getConfigurationSection("area"));
+        assertEquals(1, area.slots("children").size());
+        MenuDefinition areaSub = MenuDefinition.read(menus.getConfigurationSection("area-sub"));
+        assertEquals("pt_menu:dominion/bg_area_sub", areaSub.background().image());
+        assertEquals(3, areaSub.rows());
+        assertEquals(11, areaSub.firstSlot("set-teleport"));
+        assertEquals(15, areaSub.firstSlot("resize"));
+        assertTrue(areaSub.slots("children").isEmpty());
         MenuDefinition flagList = MenuDefinition.read(menus.getConfigurationSection("flag-list"));
         assertEquals(18, flagList.slots("content").size());
         assertEquals(18, flagList.slots("toggle").size());

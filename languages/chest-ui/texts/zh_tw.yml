@@ -265,6 +265,33 @@ menus:
       close:
         name: <red>关闭
         lore: []
+  area-sub:
+    title: <dark_green>区域 · {dominion}
+    items:
+      filler:
+        name: ' '
+        lore: []
+      info:
+        name: <green>{dominion}
+        lore:
+          - '<gray>坐标范围：<white>{bounds}'
+      set-teleport:
+        name: <aqua>设置传送点
+        lore:
+          - <gray>使用你当前所在的位置。
+      resize:
+        name: <yellow>调整边界
+        lore:
+          - <gray>扩展或收缩各方向的边界。
+      back:
+        name: <yellow>返回
+        lore: []
+      home:
+        name: <white>主菜单
+        lore: []
+      close:
+        name: <red>关闭
+        lore: []
   permissions:
     title: <dark_green>权限设置 · {dominion}
     items:

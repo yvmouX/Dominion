@@ -186,6 +186,34 @@ menus:
         material: NETHER_STAR
       close:
         material: BARRIER
+  area-sub:
+    layout:
+      - "####I####"
+      - "##S###R##"
+      - "B###H###X"
+    symbols:
+      '#': filler
+      I: info
+      S: set-teleport
+      R: resize
+      B: back
+      H: home
+      X: close
+    items:
+      filler:
+        material: GRAY_STAINED_GLASS_PANE
+      info:
+        material: GRASS_BLOCK
+      set-teleport:
+        material: COMPASS
+      resize:
+        material: PISTON
+      back:
+        material: ARROW
+      home:
+        material: NETHER_STAR
+      close:
+        material: BARRIER
   permissions:
     layout:
       - "####I####"

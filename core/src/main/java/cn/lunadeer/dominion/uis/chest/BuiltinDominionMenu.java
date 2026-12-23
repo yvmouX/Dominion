@@ -122,7 +122,9 @@ final class BuiltinDominionMenu extends AbstractBuiltinMenu {
     MenuView area(Player player, MenuSession session) {
         DominionDTO dominion = currentDominion(player, session);
         Map<String, Object> values = dominionValues(dominion, false);
-        MenuViewBuilder view = new MenuViewBuilder(player, session, config, "area", values);
+        String menuId = !canHaveChildDominions(player, dominion) && config.hasMenu("area-sub")
+                ? "area-sub" : "area";
+        MenuViewBuilder view = new MenuViewBuilder(player, session, config, menuId, values);
         view.item("info", values, null, null);
         view.item("set-teleport", values, null, click -> ui.submit(player,
                 DominionProvider.getInstance().setDominionTpLocation(player, dominion, player.getLocation()),
@@ -134,6 +136,32 @@ final class BuiltinDominionMenu extends AbstractBuiltinMenu {
         view.item("children", values, null, click -> nav.push(player, route(MenuId.CHILD_LIST, dominion)));
         commonFooter(player, view);
         return view.build();
+    }
+
+    private boolean canHaveChildDominions(Player player, DominionDTO dominion) {
+        boolean hasChildren = !api.getChildrenDominionOf(dominion).isEmpty();
+        if (hasChildren) {
+            return true;
+        }
+        int limitDepth = Configuration.getPlayerLimitation(player)
+                .getWorldSettings(dominion.getWorldUid()).maxSubDominionDepth;
+        if (limitDepth < 0) {
+            return true;
+        }
+        int depth = 0;
+        DominionDTO cursor = dominion;
+        while (cursor != null && cursor.getParentDomId() != -1 && depth <= limitDepth) {
+            cursor = api.getDominion(cursor.getParentDomId());
+            depth++;
+        }
+        return canHaveChildDominions(false, depth, limitDepth);
+    }
+
+    static boolean canHaveChildDominions(boolean hasChildren, int depth, int limitDepth) {
+        if (hasChildren || limitDepth < 0) {
+            return true;
+        }
+        return depth < limitDepth;
     }
 
     MenuView appearance(Player player, MenuSession session) {

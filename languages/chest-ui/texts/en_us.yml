@@ -263,6 +263,33 @@ menus:
       close:
         name: "<red>Close"
         lore: []
+  area-sub:
+    title: "<dark_green>Area · {dominion}"
+    items:
+      filler:
+        name: " "
+        lore: []
+      info:
+        name: "<green>{dominion}"
+        lore:
+          - "<gray>Coordinates: <white>{bounds}"
+      set-teleport:
+        name: "<aqua>Set Teleport Point"
+        lore:
+          - "<gray>Use your current location."
+      resize:
+        name: "<yellow>Resize"
+        lore:
+          - "<gray>Expand or contract each face."
+      back:
+        name: "<yellow>Back"
+        lore: []
+      home:
+        name: "<white>Main Menu"
+        lore: []
+      close:
+        name: "<red>Close"
+        lore: []
   permissions:
     title: "<dark_green>Permissions · {dominion}"
     items:

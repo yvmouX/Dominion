@@ -70,6 +70,10 @@ public final class ChestUiConfig {
         snapshot = new Snapshot(Map.copyOf(loaded), userText);
     }
 
+    public boolean hasMenu(String id) {
+        return snapshot.menus().containsKey(id);
+    }
+
     public MenuDefinition menu(String id) {
         MenuDefinition definition = snapshot.menus().get(id);
         if (definition == null) throw new IllegalArgumentException("Unknown chest UI menu: " + id);
